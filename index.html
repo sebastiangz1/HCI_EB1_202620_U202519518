@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EcoHuella - Plataforma universitaria de gestión y seguimiento ambiental.">
+  <title>EcoHuella | Gestión Ambiental Universitaria</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Enlace de salto para accesibilidad (Diseño Inclusivo) -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- =====================================================================
+       BARRA SUPERIOR FIJA (30% Azul Secundario)
+       Consistencia: EcoHuella arriba a la izquierda, Buscador arriba a la derecha
+       ===================================================================== -->
+  <header class="top-header">
+    <div class="header-top-row">
+      <!-- Marca: Superior Izquierda -->
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">EH</span>
+        <h1 class="brand-title">EcoHuella</h1>
+      </div>
+
+      <!-- Buscador: Superior Derecha (Eficiencia de uso / Arquitectura de Información) -->
+      <form id="global-search-form" class="header-search" role="search" aria-label="Buscar acciones ambientales">
+        <label for="global-search" class="visually-hidden">Buscar acciones, rutas o guías</label>
+        <input
+          type="search"
+          id="global-search"
+          class="search-input"
+          placeholder="Buscar acción, ruta o guía..."
+          aria-label="Buscar acción, ruta o guía"
+        >
+        <button type="submit" class="search-btn" aria-label="Ejecutar búsqueda">
+          🔍
+        </button>
+      </form>
+    </div>
+
+    <!-- Navegación entre las 3 vistas (Affordance y Consistencia) -->
+    <nav class="main-nav" aria-label="Selección de perfil universitario">
+      <ul class="nav-list" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            type="button"
+            id="tab-estudiantes"
+            class="nav-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="vista-estudiantes"
+            data-target="vista-estudiantes"
+          >
+            Estudiantes
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            type="button"
+            id="tab-profesores"
+            class="nav-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="vista-profesores"
+            data-target="vista-profesores"
+          >
+            Profesores
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            type="button"
+            id="tab-personal"
+            class="nav-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="vista-personal"
+            data-target="vista-personal"
+          >
+            Personal
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Notificación accesible de estado (Retroalimentación inmediata) -->
+  <div id="live-toast" class="live-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- =====================================================================
+       CONTENIDO PRINCIPAL (60% Gris Dominante)
+       ===================================================================== -->
+  <main id="main-content" class="main-container" tabindex="-1">
+
+    <!-- ===================================================================
+         VISTA 1: ESTUDIANTES UNIVERSITARIOS
+         =================================================================== -->
+    <section
+      id="vista-estudiantes"
+      class="view-section active"
+      role="tabpanel"
+      aria-labelledby="tab-estudiantes"
+    >
+      <!-- Encabezado y Visibilidad del Estado del Sistema -->
+      <header class="view-header">
+        <div class="view-header-top">
+          <div>
+            <h2>Estudiantes Universitarios</h2>
+            <p class="view-subtitle">Movilidad sostenible y rutas seguras hacia el campus.</p>
+          </div>
+          <span id="gps-status-pill" class="status-pill status-warning" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="gps-status-text">GPS en espera</span>
+          </span>
+        </div>
+
+        <!-- Opción principal en ventana principal: Activar ubicación -->
+        <div class="location-control-bar">
+          <p id="location-hint-text" class="location-hint">
+            Activa tu GPS para calcular el camino más seguro y con menor huella de carbono.
+          </p>
+          <button type="button" id="btn-activar-ubicacion" class="btn-accent" aria-pressed="false">
+            📍 Activar ubicación
+          </button>
+        </div>
+      </header>
+
+      <!-- Arquitectura de Información: Clasificación múltiple (Filtros rápidos) -->
+      <div class="classification-bar" role="group" aria-label="Clasificación múltiple de acciones para estudiantes">
+        <span class="classification-label">Filtrar por:</span>
+        <button type="button" class="chip active" data-view="estudiantes" data-filter="all">Todas</button>
+        <button type="button" class="chip" data-view="estudiantes" data-filter="movilidad">Movilidad segura</button>
+        <button type="button" class="chip" data-view="estudiantes" data-filter="ahorro">Ahorro CO₂</button>
+        <button type="button" class="chip" data-view="estudiantes" data-filter="campus">Campus</button>
+      </div>
+
+      <!-- Diseño General: Opción "Ver acciones" + 2 opciones como anticipación (Revelación progresiva) -->
+      <article class="card-block" aria-labelledby="titulo-acciones-est">
+        <div class="card-header-row">
+          <div>
+            <h3 id="titulo-acciones-est">Acciones Sostenibles</h3>
+            <p id="est-preview-counter" class="helper-text">Vista previa (2 de 4 acciones disponibles)</p>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary-outline btn-toggle-actions"
+            data-target-grid="est-actions-grid"
+            data-counter="est-preview-counter"
+            data-total="4"
+            aria-expanded="false"
+          >
+            Ver acciones (4) →
+          </button>
+        </div>
+
+        <div id="est-actions-grid" class="preview-grid">
+          <div class="preview-card" data-category="movilidad ahorro">
+            <span class="tag-category">Movilidad</span>
+            <h4>Ciclovía Universitaria Norte</h4>
+            <p>Ej. Trayecto iluminado desde Estación Central hasta Puerta 2 (-1.4 kg CO₂).</p>
+          </div>
+          <div class="preview-card" data-category="campus ahorro">
+            <span class="tag-category">Consumo</span>
+            <h4>Estaciones de Hidratación</h4>
+            <p>Ej. Rellena tu termo en Pabellón B y evita 3 botellas plásticas al día.</p>
+          </div>
+          <!-- Acciones ocultas reveladas al pulsar "Ver acciones" -->
+          <div class="preview-card extra-action" data-category="movilidad" hidden>
+            <span class="tag-category">Seguridad Vial</span>
+            <h4>Caminata Grupal Nocturna</h4>
+            <p>Ej. Salida coordinada 21:30 desde Biblioteca Central hacia paradero seguro.</p>
+          </div>
+          <div class="preview-card extra-action" data-category="campus ahorro" hidden>
+            <span class="tag-category">Reciclaje</span>
+            <h4>EcoPuntos Facultad</h4>
+            <p>Ej. Canjea cuadernos y papel usado en el módulo azul del patio central.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Funcionalidad Clave Vista 1: Mapa en el apartado de abajo + Chat con IA dentro del mapa -->
+      <article class="card-block map-module" aria-labelledby="titulo-mapa-est">
+        <div class="card-header-row">
+          <div>
+            <h3 id="titulo-mapa-est">Mapa de Camino Más Seguro</h3>
+            <p id="map-route-subtitle" class="helper-text">
+              Ubicación referencial · Ruta recomendada: Av. Universitaria (Iluminada)
+            </p>
+          </div>
+          <span id="map-safety-badge" class="badge-blue">Ruta Segura 98%</span>
+        </div>
+
+        <!-- Contenedor Visual del Mapa -->
+        <div class="map-viewport" role="region" aria-label="Mapa interactivo de ruta segura al campus">
+          <!-- Representación visual de ruta segura -->
+          <div class="map-route-visual">
+            <div class="route-node origin">
+              <span class="node-pin" aria-hidden="true">●</span>
+              <span id="map-origin-label">Origen referencial (Av. Brasil cdra. 18)</span>
+            </div>
+            <div class="route-line">
+              <span id="map-route-tag" class="route-tag">
+                Camino más seguro · 12 min a pie / 5 min bici (-0.8 kg CO₂)
+              </span>
+            </div>
+            <div class="route-node destination">
+              <span class="node-pin" aria-hidden="true">🏛️</span>
+              <span>Campus Universitario (Puerta Principal)</span>
+            </div>
+
+            <!-- Selector rápido de modo dentro del mapa -->
+            <div class="map-mode-controls" role="group" aria-label="Modo de desplazamiento en mapa">
+              <button type="button" class="mini-pill-btn active" data-route-mode="pie">🚶 A pie</button>
+              <button type="button" class="mini-pill-btn" data-route-mode="bici">🚲 Bicicleta</button>
+              <button type="button" class="mini-pill-btn" data-route-mode="bus">🚌 Bus Eco</button>
+            </div>
+          </div>
+
+          <!-- Espacio reservado para IA/Tecnología emergente: Chat con IA dentro del mapa -->
+          <aside class="map-ai-chat" aria-label="Asistente IA de ruta segura dentro del mapa">
+            <div class="ai-chat-header">
+              <span class="ai-badge">IA Ruta Segura</span>
+              <span class="ai-status">● Simulación activa</span>
+            </div>
+
+            <div id="map-ai-messages" class="ai-chat-messages" aria-live="polite">
+              <p class="ai-msg bot">
+                <strong>EcoBot Mapa:</strong> Detecté mayor iluminación y vigilancia en <em>Av. Universitaria</em>. ¿Deseas priorizar ciclovía, ruta peatonal o revisar Puerta 2?
+              </p>
+            </div>
+
+            <!-- Sugerencias rápidas para interacción inmediata -->
+            <div class="quick-prompts" aria-label="Consultas rápidas al mapa IA">
+              <button type="button" class="quick-chip" data-chat="map" data-prompt="¿Cómo está el tráfico y seguridad en Puerta 2?">
+                Puerta 2
+              </button>
+              <button type="button" class="quick-chip" data-chat="map" data-prompt="Sugiere la ruta en ciclovía con menos CO₂">
+                Ruta ciclovía
+              </button>
+              <button type="button" class="quick-chip" data-chat="map" data-prompt="¿Qué camino tiene mejor iluminación de noche?">
+                Ruta nocturna
+              </button>
+            </div>
+
+            <form id="map-ai-form" class="ai-chat-input-row">
+              <label for="map-ai-input" class="visually-hidden">Consultar al chat IA del mapa</label>
+              <input
+                type="text"
+                id="map-ai-input"
+                class="ai-input"
+                placeholder="Ej. ¿Hay tráfico en Puerta 2?"
+                autocomplete="off"
+              >
+              <button type="submit" class="btn-accent btn-compact" aria-label="Enviar consulta a IA del mapa">
+                Enviar
+              </button>
+            </form>
+          </aside>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 2: PROFESORES UNIVERSITARIOS
+         =================================================================== -->
+    <section
+      id="vista-profesores"
+      class="view-section"
+      role="tabpanel"
+      aria-labelledby="tab-profesores"
+      hidden
+    >
+      <!-- Encabezado y Visibilidad del Estado -->
+      <header class="view-header">
+        <div class="view-header-top">
+          <div>
+            <h2>Profesores Universitarios</h2>
+            <p class="view-subtitle">Planificación académica sostenible adaptada a tu horario docente.</p>
+          </div>
+          <span id="prof-status-pill" class="status-pill status-ok" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="prof-status-text">3 bloques en rutina</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Arquitectura de Información: Clasificación múltiple -->
+      <div class="classification-bar" role="group" aria-label="Clasificación múltiple para docentes">
+        <span class="classification-label">Enfoque:</span>
+        <button type="button" class="chip active" data-view="profesores" data-filter="all">Todos</button>
+        <button type="button" class="chip" data-view="profesores" data-filter="horario">Por horario</button>
+        <button type="button" class="chip" data-view="profesores" data-filter="aula">Aula sin papel</button>
+        <button type="button" class="chip" data-view="profesores" data-filter="traslado">Traslado docente</button>
+      </div>
+
+      <!-- Diseño General: Opción "Ver acciones" + 2 opciones como anticipación -->
+      <article class="card-block" aria-labelledby="titulo-acciones-prof">
+        <div class="card-header-row">
+          <div>
+            <h3 id="titulo-acciones-prof">Acciones Docentes</h3>
+            <p id="prof-preview-counter" class="helper-text">Anticipación de acciones (2 de 4 disponibles)</p>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary-outline btn-toggle-actions"
+            data-target-grid="prof-actions-grid"
+            data-counter="prof-preview-counter"
+            data-total="4"
+            aria-expanded="false"
+          >
+            Ver acciones (4) →
+          </button>
+        </div>
+
+        <div id="prof-actions-grid" class="preview-grid">
+          <div class="preview-card" data-category="aula horario">
+            <span class="tag-category">Aula Digital</span>
+            <h4>Evaluaciones QR sin Papel</h4>
+            <p>Ej. Ahorra ~120 hojas por sección usando rúbricas digitales en clase.</p>
+          </div>
+          <div class="preview-card" data-category="traslado horario">
+            <span class="tag-category">Movilidad</span>
+            <h4>Auto Compartido Docente</h4>
+            <p>Ej. Coordina traslado con 2 colegas del mismo turno matutino.</p>
+          </div>
+          <div class="preview-card extra-action" data-category="aula" hidden>
+            <span class="tag-category">Energía Aula</span>
+            <h4>Modo Eco en Proyectores</h4>
+            <p>Ej. Activa suspensión automática en descansos mayores a 15 minutos.</p>
+          </div>
+          <div class="preview-card extra-action" data-category="traslado" hidden>
+            <span class="tag-category">Investigación</span>
+            <h4>Tutorías Híbridas Programadas</h4>
+            <p>Ej. Agrupa asesorías virtuales los viernes para evitar viajes cortos.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Funcionalidades Clave Vista 2: Ver rutina (ingresar rutina diaria) + Ver acciones disponibles conforme rutina -->
+      <article class="card-block" aria-labelledby="titulo-rutina-prof">
+        <div class="card-header-row">
+          <div>
+            <h3 id="titulo-rutina-prof">Ver Rutina Diaria</h3>
+            <p class="helper-text">Ingresa tus bloques de clase para ajustar recomendaciones automáticamente.</p>
+          </div>
+          <button type="button" id="btn-acciones-rutina" class="btn-accent btn-compact">
+            ✨ Ver acciones conforme rutina
+          </button>
+        </div>
+
+        <!-- Formulario accesible con ejemplos (Control y libertad del usuario) -->
+        <form id="routine-form" class="routine-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prof-bloque">Bloque horario</label>
+              <input
+                type="text"
+                id="prof-bloque"
+                class="form-control"
+                placeholder="Ej. Lunes 08:00 - 11:00"
+                required
+              >
+            </div>
+            <div class="form-group">
+              <label for="prof-actividad">Actividad y sede</label>
+              <input
+                type="text"
+                id="prof-actividad"
+                class="form-control"
+                placeholder="Ej. Clase Lab. Física - Pabellón C"
+                required
+              >
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">
+              + Guardar en mi rutina
+            </button>
+            <button type="reset" class="btn-secondary-outline">
+              Limpiar
+            </button>
+          </div>
+        </form>
+
+        <!-- Panel dinámico de acciones generadas según la rutina ingresada -->
+        <div id="rutina-acciones-resultado" class="routine-recommendations" aria-live="polite" hidden></div>
+      </article>
+
+      <!-- Espacio reservado para IA/Tecnología emergente: Opción flotante con icono de calendario -->
+      <aside id="floating-calendar" class="floating-widget floating-calendar" aria-label="Ventana flotante de calendario inteligente IA">
+        <div class="floating-header">
+          <div class="floating-title-group">
+            <span class="floating-icon" aria-hidden="true">📅</span>
+            <div>
+              <h4>Calendario Rutina Actualizada</h4>
+              <span class="ai-badge">IA Agenda Eco</span>
+            </div>
+          </div>
+          <div class="floating-header-actions">
+            <button type="button" id="btn-ai-sync-calendar" class="btn-mini-orange" title="Recalcular sugerencias IA">
+              IA Optimizar
+            </button>
+            <button type="button" id="btn-toggle-calendar" class="btn-close-mini" aria-expanded="true" aria-label="Minimizar o expandir calendario flotante">
+              —
+            </button>
+          </div>
+        </div>
+
+        <div id="calendar-widget-body" class="calendar-widget-body">
+          <p id="calendar-ai-insight" class="calendar-insight-banner">
+            <strong>IA Agenda:</strong> Rutina sincronizada. Detecté oportunidad de ahorrar ~2.1 kg CO₂ hoy.
+          </p>
+          <ul id="calendar-agenda-list" class="calendar-agenda-list">
+            <li>
+              <strong>08:00 - 11:00</strong> Clase HCI (Pab. C) · <span class="highlight-text">Guía digital QR activa</span>
+            </li>
+            <li>
+              <strong>11:30 - 13:00</strong> Asesoría (Sala Docentes) · <span class="highlight-text">Apagar proyector al salir</span>
+            </li>
+            <li>
+              <strong>14:00 - 15:00</strong> Retorno · <span class="highlight-text">Bus institucional sugerido</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 3: PERSONAL DE LA INSTITUCIÓN
+         =================================================================== -->
+    <section
+      id="vista-personal"
+      class="view-section"
+      role="tabpanel"
+      aria-labelledby="tab-personal"
+      hidden
+    >
+      <!-- Encabezado y Visibilidad del Estado -->
+      <header class="view-header">
+        <div class="view-header-top">
+          <div>
+            <h2>Personal de la Institución</h2>
+            <p class="view-subtitle">Operación eficiente, ahorro energético y gestión de residuos en campus.</p>
+          </div>
+          <span class="status-pill status-ok" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            3 pabellones monitoreados
+          </span>
+        </div>
+      </header>
+
+      <!-- Arquitectura de Información: Clasificación múltiple -->
+      <div class="classification-bar" role="group" aria-label="Clasificación múltiple operativa">
+        <span class="classification-label">Ordenar / Filtrar:</span>
+        <button type="button" class="chip active" data-view="personal" data-filter="all">Todas</button>
+        <button type="button" class="chip" data-view="personal" data-filter="energia">Energía</button>
+        <button type="button" class="chip" data-view="personal" data-filter="residuos">Residuos</button>
+        <button type="button" class="chip" data-view="personal" data-filter="agua">Agua</button>
+      </div>
+
+      <!-- Diseño General: Opción "Ver acciones" + 2 opciones como anticipación -->
+      <article class="card-block" aria-labelledby="titulo-acciones-pers">
+        <div class="card-header-row">
+          <div>
+            <h3 id="titulo-acciones-pers">Acciones Operativas</h3>
+            <p id="pers-preview-counter" class="helper-text">Anticipación rápida (2 de 4 protocolos disponibles)</p>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary-outline btn-toggle-actions"
+            data-target-grid="pers-actions-grid"
+            data-counter="pers-preview-counter"
+            data-total="4"
+            aria-expanded="false"
+          >
+            Ver acciones (4) →
+          </button>
+        </div>
+
+        <div id="pers-actions-grid" class="preview-grid">
+          <div class="preview-card" data-category="energia">
+            <span class="tag-category">Energía</span>
+            <h4>Apagado Escalonado de Aulas</h4>
+            <p>Ej. Corte de climatización e iluminación 15 min tras último turno.</p>
+          </div>
+          <div class="preview-card" data-category="residuos">
+            <span class="tag-category">Reciclaje</span>
+            <h4>Acopio Segregado en Comedor</h4>
+            <p>Ej. Clasificación orgánica y plásticos PET antes de las 16:00.</p>
+          </div>
+          <div class="preview-card extra-action" data-category="agua" hidden>
+            <span class="tag-category">Agua</span>
+            <h4>Inspección Nocturna de Válvulas</h4>
+            <p>Ej. Verificación de presión en sanitarios Pabellón A y Laboratorios.</p>
+          </div>
+          <div class="preview-card extra-action" data-category="residuos energia" hidden>
+            <span class="tag-category">RAEE</span>
+            <h4>Acopio de Electrónicos y Tóner</h4>
+            <p>Ej. Registro y traslado quincenal al almacén naranja certificado.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Funcionalidad Clave Vista 3: Tabla comparativa de acciones -->
+      <article class="card-block" aria-labelledby="titulo-tabla-pers">
+        <div class="card-header-row">
+          <div>
+            <h3 id="titulo-tabla-pers">Tabla Comparativa de Acciones</h3>
+            <p class="helper-text">Comparación de impacto mensual estimado y estado operativo por área.</p>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">Acción Institucional</th>
+                <th scope="col">Área</th>
+                <th scope="col">Ahorro Est.</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body">
+              <tr data-category="energia">
+                <td><strong>Iluminación LED con sensores</strong></td>
+                <td>Pabellones A-B</td>
+                <td>~320 kWh/mes</td>
+                <td><span class="table-badge active">Activa</span></td>
+              </tr>
+              <tr data-category="residuos">
+                <td><strong>Compostaje de áreas verdes</strong></td>
+                <td>Jardines</td>
+                <td>~180 kg CO₂/mes</td>
+                <td><span class="table-badge pending">En revisión</span></td>
+              </tr>
+              <tr data-category="agua">
+                <td><strong>Reducción de presión en grifos</strong></td>
+                <td>Servicios</td>
+                <td>~1,400 L/mes</td>
+                <td><span class="table-badge active">Activa</span></td>
+              </tr>
+              <tr data-category="energia">
+                <td><strong>Apagado centralizado de climatización</strong></td>
+                <td>Administración</td>
+                <td>~410 kWh/mes</td>
+                <td><span class="table-badge active">Activa</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Contenedor de Ventanas Flotantes Vista 3: Wiki Informativa + Chatbot IA -->
+      <div class="floating-stack-grid">
+        <!-- Ventana flotante de Wiki donde sale distinta información -->
+        <aside class="floating-widget floating-wiki" aria-label="Ventana flotante de Wiki Institucional">
+          <div class="floating-header">
+            <div class="floating-title-group">
+              <span class="floating-icon" aria-hidden="true">📘</span>
+              <div>
+                <h4>Wiki EcoHuella</h4>
+                <span class="helper-text-light">Guía rápida de protocolos</span>
+              </div>
+            </div>
+          </div>
+          <div class="wiki-body">
+            <div id="wiki-content-box" aria-live="polite">
+              <p><strong>Norma ISO 14001 Campus:</strong> Los residuos electrónicos (tóner, cables, baterías) se depositan únicamente en el punto naranja de Almacén Central con ficha de inventario.</p>
+            </div>
+            <div class="wiki-links" role="group" aria-label="Temas de la Wiki">
+              <button type="button" class="wiki-pill active" data-wiki-topic="residuos">Guía Residuos</button>
+              <button type="button" class="wiki-pill" data-wiki-topic="energia">Ahorro Eléctrico</button>
+              <button type="button" class="wiki-pill" data-wiki-topic="emergencias">Emergencias</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Espacio reservado para IA/Tecnología emergente: Chatbot -->
+        <aside class="floating-widget floating-chatbot" aria-label="Chatbot IA de soporte operativo">
+          <div class="floating-header">
+            <div class="floating-title-group">
+              <span class="floating-icon" aria-hidden="true">🤖</span>
+              <div>
+                <h4>Asistente Operativo</h4>
+                <span class="ai-badge">IA Chatbot</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="staff-ai-messages" class="ai-chat-messages" aria-live="polite">
+            <p class="ai-msg bot">
+              <strong>EcoBot Gestión:</strong> Hola, puedo ayudarte a calcular ahorros por pabellón, consultar protocolos ISO 14001 o reportar incidencias.
+            </p>
+          </div>
+
+          <div class="quick-prompts padded-prompts" aria-label="Consultas rápidas al chatbot operativo">
+            <button type="button" class="quick-chip" data-chat="staff" data-prompt="¿Cómo reportar una fuga de agua en servicios?">
+              Fuga de agua
+            </button>
+            <button type="button" class="quick-chip" data-chat="staff" data-prompt="Calcular ahorro LED en Pabellón A">
+              Ahorro LED
+            </button>
+            <button type="button" class="quick-chip" data-chat="staff" data-prompt="Protocolo para residuos electrónicos y tóner">
+              Residuos RAEE
+            </button>
+          </div>
+
+          <form id="staff-ai-form" class="ai-chat-input-row">
+            <label for="staff-ai-input" class="visually-hidden">Escribir mensaje al chatbot</label>
+            <input
+              type="text"
+              id="staff-ai-input"
+              class="ai-input"
+              placeholder="Ej. ¿Cómo reportar fuga de agua?"
+              autocomplete="off"
+            >
+            <button type="submit" class="btn-accent btn-compact">
+              Enviar
+            </button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL INFORMATIVO LIGERO ("Sobre nosotros" y "Términos legales")
+       ===================================================================== -->
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Información</h3>
+        <button type="button" id="btn-close-modal" class="btn-close-mini dark" aria-label="Cerrar ventana">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       BARRA INFERIOR GENERAL PARA LAS 3 VISTAS (30% Azul Secundario)
+       Consistencia: "Sobre nosotros" izquierda, Icono de casa centro, "Términos legales" derecha
+       ===================================================================== -->
+  <footer class="bottom-bar" aria-label="Navegación inferior e información legal">
+    <div class="bottom-bar-container">
+      <button type="button" id="btn-about" class="footer-link">Sobre nosotros</button>
+
+      <button type="button" id="btn-home" class="home-icon-btn" aria-label="Volver al inicio principal">
+        🏠
+      </button>
+
+      <button type="button" id="btn-terms" class="footer-link">Términos legales</button>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
